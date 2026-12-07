@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Token Radar — pre-token protocols ranked by implied launch value</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>TOKEN RADAR</h1>
+    <p class="sub">Which pre-token protocol is worth farming next — and what to do about it.</p>
+  </div>
+  <div class="meta" id="meta">Loading snapshot…</div>
+</header>
+
+<section class="panel strip" id="strip">Loading stability check…</section>
+
+<section class="panel controls">
+  <label>Search <input id="q" type="search" placeholder="protocol name or slug"></label>
+  <label>Category <select id="cat"><option value="">All categories</option></select></label>
+  <label><input id="watchonly" type="checkbox"> Watchlist only</label>
+  <label>Sort <select id="sort">
+    <option value="rank">Rank (implied value)</option>
+    <option value="tvl">TVL</option>
+    <option value="chg">7-day change</option>
+    <option value="age">Age</option>
+  </select></label>
+  <span class="count" id="count"></span>
+</section>
+
+<main>
+  <table id="board">
+    <thead><tr>
+      <th>#</th><th>Protocol</th><th>Category</th><th>Chains</th>
+      <th class="num">TVL</th><th class="num">7d</th><th class="num">Age</th>
+      <th class="num">Implied value</th><th class="num">× multiple</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</main>
+
+<section class="panel" id="detail" hidden>
+  <h2 id="detail-title">Protocol detail</h2>
+  <div id="detail-body"></div>
+</section>
+
+<section class="panel" id="method">
+  <h2>How the value is computed</h2>
+  <p>Every row is computed from the sealed snapshot alone — no name is hardcoded, no outside data is used.</p>
+  <p class="formula">implied value = TVL × 0.30 × momentum × maturity × breadth</p>
+  <ul>
+    <li><b>momentum</b> = 1 + 0.55 × clamp(7-day TVL change, −40%, +150%) ÷ 100 — a protocol growing fast is worth more per dollar of TVL.</li>
+    <li><b>maturity</b> = 1 + 0.03 × min(years since DefiLlama started tracking it, 5) — a longer record with still no token means more pent-up value.</li>
+    <li><b>breadth</b> = 1 + 0.04 × min(chain count, 6) — presence on more chains.</li>
+    <li>The <b>0.30</b> anchor is a stated prior (thirty cents of launch value per dollar of TVL), not a fitted constant: this snapshot holds no future outcome to fit against.</li>
+    <li><b>Implied value is this entry's own claim, never make.fun's.</b> “Records no token” means DefiLlama records none — not proof the protocol has none.</li>
+  </ul>
+</section>
+
+<section class="panel" id="calibration">
+  <h2>Split-sample stability check — does the ranking hold up?</h2>
+  <p id="cal-method">The eligible set is split at its median listing date into two cohorts. Each cohort is quintiled independently by model score, and again by a deterministic hash of the slug (a chance null), so you can see whether the model's top-vs-bottom odds ratio beats chance instead of being a mechanical artefact of TVL sitting inside the score.</p>
+  <div id="cal-tables">Loading calibration…</div>
+  <h3>Win rate by age horizon</h3>
+  <p class="fine">Win rate = share of protocols whose TVL grew over the last 7 days. A stability diagnostic on one frozen snapshot — not a prediction of future launches.</p>
+  <div id="horizon-table">Loading horizons…</div>
+  <p class="caveat" id="cal-caveat"></p>
+  <p class="fine" id="cal-reading"></p>
+</section>
+
+<footer>
+  <p>Source: a sealed DefiLlama snapshot fetched once by the house; every run reads the same bytes. A protocol below the watchlist floor is no worse a subject than one on it — the watchlist is a floor, never a ceiling. Farm steps are this entry's suggestions, not financial advice.</p>
+</footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
